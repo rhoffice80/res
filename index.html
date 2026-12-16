@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Husn Raydan Mandi menu</title>
+<meta name="claude:search" content="Bilingual Arabic and English restaurant menu for Husn Raydan Mandi. Diners pick dishes, enter a table number and send the order by WhatsApp. Sand and deep red styling with category tabs, search and an order basket.">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ecd0a3;--card:#f7e5c4;--ink:#2a160c;--red:#85181b;--gold:#ffd83d;--line:#85181b40;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#20130d;--card:#2e1c13;--ink:#f6e3c2;--red:#e8877f;--line:#e8877f40;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#20130d;--card:#2e1c13;--ink:#f6e3c2;--red:#e8877f;--line:#e8877f40;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Almarai,Tahoma,sans-serif;padding-bottom:90px}
+body:before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header,main,nav>div{max-width:760px;margin:auto;padding-inline:14px}
+header{text-align:center;padding-block:28px 16px}
+h1{font:800 2.2rem/1.3 Almarai,sans-serif;color:var(--red);margin:0}
+header p{margin:2px 0;font-family:Marcellus,serif;font-size:1.15rem}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:2px solid var(--line);padding:8px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-top:8px}
+button,input,textarea,.send{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+.chips button{white-space:nowrap;background:none;border:1px solid var(--line);border-radius:14px 3px;padding:5px 12px}
+h2{display:flex;justify-content:space-between;color:var(--red);font:400 1.5rem Marcellus,serif;margin:28px 0 6px;border-bottom:3px double var(--red)}
+h2 span{font:700 1.3rem Almarai}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dotted var(--red)}
+.name{flex:1}.name b{display:block;color:var(--red)}.name span{font-family:Marcellus,serif}
+.price{background:#85181b;color:var(--gold);border-radius:12px 3px;padding:2px 9px;font-size:.85rem;font-weight:700;white-space:nowrap}
+.qty{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:108px}
+.qty button{width:34px;height:34px;border-radius:50%;border:2px solid var(--red);background:var(--card);font-weight:800;padding:0}
+#bar{position:fixed;left:12px;right:12px;bottom:0;margin:0 auto env(safe-area-inset-bottom,0px);max-width:732px;padding:14px;border:0;border-radius:22px 5px;background:#85181b;color:#fff;font-weight:800;z-index:6;transform:translateY(-12px)}
+dialog{width:min(560px,96vw);max-height:90%;background:var(--bg);color:var(--ink);border:3px solid var(--red);border-radius:22px 5px;padding:16px}
+dialog::backdrop{background:#0009}
+label{display:block;margin:12px 0 4px;font-weight:700}
+.send{display:block;width:100%;text-align:center;text-decoration:none;background:#11652f;color:#fff;border:0;border-radius:10px;padding:13px;margin-top:12px;font-weight:800}
+.plain{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+#err{color:var(--red);font-weight:700;margin:8px 0 0}
+footer{text-align:center;font-size:.85rem;margin:30px 14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1 dir="rtl">مطعم حصن ريدان للمندي</h1>
+<p>Husn Raydan Mandi</p>
+<p dir="rtl" style="font:400 .95rem Almarai">خبرة تمتد لأكثر من 40 عاماً</p>
+</header>
+<nav><div><input id="q" type="search" placeholder="Search dishes · ابحث" aria-label="Search dishes"><div class="chips" id="chips"></div></div></nav>
+<main id="menu"></main>
+<footer>Prices exclude VAT · الأسعار لا تشمل ضريبة القيمة المضافة<br>Muscat, Bawshar, Al Maha Street · +968 24 992 927 · +968 90 119 310</footer>
+<button id="bar" hidden></button>
+<dialog id="dlg" aria-label="Your order">
+<button class="plain" id="close">Back to menu · رجوع</button>
+<div id="lines"></div>
+<label for="table">Table number · رقم الطاولة</label>
+<input id="table" inputmode="numeric" maxlength="4">
+<label for="note">Notes · ملاحظات</label>
+<textarea id="note" rows="2" maxlength="300"></textarea>
+<p id="err" role="alert"></p>
+<a class="send" id="send" target="_blank" rel="noopener">Send order on WhatsApp · أرسل الطلب</a>
+<p style="font-size:.85rem;text-align:center">WhatsApp will open. Press send there to place your order.</p>
+<button class="plain" id="clear">Clear order · مسح الطلب</button>
+</dialog>
+<script>
+const PHONE="96877477576";
+// Each item: English|Arabic|price in baisa (1 OMR = 1000)
+const M=[
+["Chicken","الدجاج","Chicken Mandi|مندي دجاج|2700;Chicken Madbi|مظبي دجاج|2900;Chicken Madfoon|مدفون دجاج|2900;Chicken Madghot|مضغوط دجاج|2900;Chicken Kabsa|كبسة دجاج|3000;Chicken Zurbian|زربيان دجاج|3000;Chicken Henith|حنيذ دجاج|3200;Makhmoud Chicken|مخمود دجاج|3200;Chicken Muhammar|محمر دجاج|3200;Grilled Omani Chicken|شواء عماني دجاج|3200;Chicken Jar|جرة دجاج|3700;Madfoon Husn Chicken|مدفون الحصن دجاج|3700"],
+["Mutton & camel","اللحم","Mutton Mandi|مندي لحم|4800;Mutton Madbi|مظبي لحم|5300;Mutton Madfoon|مدفون لحم|5300;Mutton Kabsa|كبسة لحم|5300;Mutton Madghot|مضغوط لحم|5300;Mutton Zurbian|زربيان لحم|5300;Mutton Maqalqal|مقلقل لحم|5500;Omani Grill|شواء عماني|5500;Mutton Jar|جرة لحم|5500;Mutton Hanith|حنيذ لحم|5800;Mutton Burma|بورمة لحم|6000;Madfoon Hashi|مدفون حاشي|6000;Madfoon Husn Mutton|مدفون الحصن لحم|6300"],
+["Fish","السمك","Hammour Grilled Fillet|سمك هامور فيليه مشوي|3500;Hammour Fried Fillet|سمك هامور فيليه مقلي|3500;Fish Sayadiyah|صيادية الحصن سمك|4000;King Fish|سمك كنعد|4000;Madfoon Fish|مدفون سمك|4000;Salmon Fish|سمك سلمون|4200"],
+["Pans","المقالي","Shakshouka|شكشوكة|2000;Bean (Foul)|فول|2200;Beans|فاصوليا|2200;Sulta|سلتة|2200;Tuna|تونة|2700;Nashif Crispy|لحم ناشف|3000;Liver|كبدة|3000;Chicken Ouqda|عقدة دجاج|3200;Fahsa|فحسة|3200;Mutton Ouqda|عقدة لحم|5500"],
+["Rice & bread","الأرز والخبز","White Rice|أرز أبيض|1100;Mandi Rice|أرز مندي|1100;Zurbian Rice|أرز زربيان|1100;Kabsa Rice|أرز كبسة|1300;Ratab|خبز رطب|500;Mulawah|خبز ملوح|500;Rashush|خبز رشوش|500"],
+["Salads & sides","السلطات والإضافات","Green Salad|سلطة خضراء|1200;Fattoush|فتوش|1200;Taboulah|تبولة|1200;Arabic Salad|سلطة عربية|1200;Arugula Salad|سلطة جرجير|1200;Cucumber Yogurt|روب بالخيار|1000;Halba|حلبة|500;Cheese Sahaweq|سحاوق جبن|600;Shtani|شتني|100;Salad (small)|سلطة|100;Burnt Onion|بصل محروق|100;Soup|شوربة|100;Raisins|زبيب|100;Onion and Lemon|بصل وليمون|200;Green Pepper and Lemon|فلفل أخضر وليمون|200"],
+["Desserts","الحلويات","Cream Kunafa|كنافة بالقشطة|1200;Cheese Kunafa|كنافة بالجبن|1400;Chocolate Kunafa|كنافة بالشوكولاتة|1500;Banana Fatta|فتة موز|1500;Dates Fatta|فتة تمر|1500;Mix Fatta|فتة مكس|2000;Royal Masoub|معصوب ملكي|2500;Arika|العريكة|3000"],
+["Juices","العصائر",["Passion|بيشن","Cocktail Sherd|كوكتيل شقف","Avocado Sherd|أفوكادو شقف","Avocado|أفوكادو","Mango|مانجو","Strawberry|فراولة","Guava|جوافة","Pineapple|أناناس","Pomegranate|رمان","Watermelon|بطيخ","Grapes|عنب","Orange|برتقال","Apple|تفاح","Lemon Mint|ليمون نعناع","Banana|موز","Kiwi|كيوي"].map(x=>x+"|1500").join(";")],
+["Drinks","المشروبات","Soft Drink|مشروبات غازية|300;Small Water|ماء صغير|200;Big Water|ماء كبير|300;Yogurt|روب|200;Laban|لبن|200"],
+["Full sheep","الذبائح","Full Sheep Madbee|ذبيحة مظبي|70000;Full Sheep Madfoon|ذبيحة مدفون|70000;Full Sheep Mandi|ذبيحة مندي|70000;Full Sheep Oman Grill|ذبيحة شواء عماني|70000;Full Sheep Haneeth|ذبيحة حنيذ|80000;Full Sheep Arabic Spices|ذبيحة بهارات عربي|80000"]];
+const $=id=>document.getElementById(id),omr=b=>(b/1000).toFixed(3),items=[];
+let cart={};
+try{cart=JSON.parse(localStorage.getItem("cart"))||{}}catch(e){}
+M.forEach(([en,ar,list],c)=>{
+ const s=document.createElement("section");s.id="c"+c;
+ s.innerHTML=`<h2>${en}<span lang="ar">${ar}</span></h2>`;
+ list.split(";").forEach(t=>{
+  const [n,a,p]=t.split("|"),i=items.push({n,a,p:+p})-1,r=document.createElement("div");
+  r.className="row";r.dataset.s=(n+" "+a).toLowerCase();
+  r.innerHTML=`<div class="name"><b dir="rtl" style="text-align:left">${a}</b><span>${n}</span></div><span class="price">${omr(p)} OMR</span><div class="qty" data-i="${i}"></div>`;
+  s.append(r)});
+ $("menu").append(s);
+ const b=document.createElement("button");b.textContent=en;b.onclick=()=>{$("q").value="";filter();s.scrollIntoView()};$("chips").append(b)});
+const stepper=i=>{const q=cart[items[i].n]||0;return (q?`<button data-d="-1" data-i="${i}" aria-label="Remove one ${items[i].n}">−</button><b>${q}</b>`:"")+`<button data-d="1" data-i="${i}" aria-label="Add ${items[i].n}">+</button>`};
+function render(){
+ const chosen=items.map((x,i)=>({...x,i,q:cart[x.n]||0})).filter(x=>x.q);
+ document.querySelectorAll("#menu .qty").forEach(e=>e.innerHTML=stepper(e.dataset.i));
+ const sub=chosen.reduce((s,x)=>s+x.p*x.q,0),vat=Math.round(sub*.05),count=chosen.reduce((s,x)=>s+x.q,0);
+ $("bar").hidden=!count;$("bar").textContent=`View order (${count}) · ${omr(sub)} OMR`;
+ $("lines").innerHTML=chosen.map(x=>`<div class="row"><div class="name"><b>${x.a}</b><span>${x.n}</span><br>${omr(x.p*x.q)} OMR</div><div class="qty">${stepper(x.i)}</div></div>`).join("")+(count?`<p>Subtotal: ${omr(sub)} OMR<br>VAT 5%: ${omr(vat)} OMR<br><b>Total: ${omr(sub+vat)} OMR</b></p>`:"<p>Your order is empty. Add a dish from the menu.</p>");
+ const t=$("table").value.trim(),note=$("note").value.trim();
+ const msg=[`*New order – طلب جديد*`,`*Table / طاولة: ${t}*`,"",...chosen.map(x=>`${x.q} × ${x.n} (${x.a}) = ${omr(x.p*x.q)} OMR`),"",`Subtotal: ${omr(sub)} OMR`,`VAT 5%: ${omr(vat)} OMR`,`*Total: ${omr(sub+vat)} OMR*`,...(note?["",`Notes: ${note}`]:[])].join("\n");
+ $("send").href=`https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;
+ try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}
+}
+function filter(){const v=$("q").value.trim().toLowerCase();document.querySelectorAll("#menu section").forEach(s=>{let any=false;s.querySelectorAll(".row").forEach(r=>{r.hidden=!r.dataset.s.includes(v);any=any||!r.hidden});s.hidden=!any})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const n=items[b.dataset.i].n;cart[n]=Math.min(99,Math.max(0,(cart[n]||0)+ +b.dataset.d));if(!cart[n])delete cart[n];render()});
+$("q").oninput=filter;$("table").oninput=$("note").oninput=()=>{$("err").textContent="";render()};
+$("bar").onclick=()=>$("dlg").showModal();$("close").onclick=()=>$("dlg").close();
+$("clear").onclick=()=>{cart={};$("note").value="";render()};
+$("send").onclick=e=>{const m=!Object.keys(cart).length?"Add at least one dish.":!/^[0-9٠-٩]+$/.test($("table").value.trim())?"Enter your table number · أدخل رقم الطاولة":"";if(m){e.preventDefault();$("err").textContent=m}};
+// Table QR codes: add ?table=5 (or #table-5) to the link
+const tm=new URLSearchParams(location.search).get("table")||(location.hash.match(/^#table-(\d+)$/)||[])[1];
+if(tm)$("table").value=tm;
+render();
+</script>
+</body>
+</html>
